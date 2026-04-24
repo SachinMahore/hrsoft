@@ -1,0 +1,403 @@
+﻿<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h4>Today Attendance</h4>
+    </div>
+
+    <div class="card-body">
+        <table id="attTable" class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h4>Monthly Report</h4>
+
+        <div class="row mt-2">
+            <div class="col-md-2">
+                <select id="month" class="form-control">
+                    <option value="1">Jan</option>
+                    <option value="2">Feb</option>
+                    <option value="3">Mar</option>
+                    <option value="4">Apr</option>
+                    <option value="5">May</option>
+                    <option value="6">Jun</option>
+                    <option value="7">Jul</option>
+                    <option value="8">Aug</option>
+                    <option value="9">Sep</option>
+                    <option value="10">Oct</option>
+                    <option value="11">Nov</option>
+                    <option value="12">Dec</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <input id="year" value="2026" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <button id="btnLoad" class="btn btn-primary">Load</button>
+                <button id="btnExport" class="btn btn-success">Export</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <table id="monthlyTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Present</th>
+                    <th>Leave</th>
+                    <th>Holiday</th>
+                    <th>Absent</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+<div class="modal fade" id="empDetailModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content p-3">
+
+            <h4 id="empTitle">Attendance Details</h4>
+
+            <table class="table table-bordered" id="empDetailTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Status</th>
+                        <th>In</th>
+                        <th>Out</th>
+                        <th>Hours</th>
+                        <th>Late</th>
+                        <th>OT</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="5" class="text-end">TOTAL</th>
+                        <th id="totalHours">00:00</th>
+                        <th id="totalLate">0</th>
+                        <th id="totalOT">00:00</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        loadToday();
+    });
+
+    /* ================= TODAY ================= */
+    function loadToday() {
+
+        $.get('/Attendance/GetToday', function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, e) {
+
+                let statusIn = e.CheckIn ? `<span class="badge bg-success">${e.CheckIn}</span>` : "-";
+                let statusOut = e.CheckOut ? `<span class="badge bg-danger">${e.CheckOut}</span>` : "-";
+
+                html += `<tr>
+                <td>${e.Name}</td>
+                <td>${statusIn}</td>
+                <td>${statusOut}</td>
+                <td>
+                    <button class='btn btn-success btn-sm' onclick="checkIn(${e.EmployeeId})">Check In</button>
+                    <button class='btn btn-danger btn-sm' onclick="checkOut(${e.EmployeeId})">Check Out</button>
+                </td>
+            </tr>`;
+            });
+
+            if ($.fn.DataTable.isDataTable('#attTable')) {
+                $('#attTable').DataTable().destroy();
+            }
+
+            $("#attTable tbody").html(html);
+            $("#attTable").DataTable();
+        });
+    }
+
+    /* ================= CHECK IN ================= */
+    function checkIn(id) {
+
+        Swal.fire({
+            title: "Confirm Check-In?",
+            icon: "question",
+            showCancelButton: true
+        }).then(r => {
+
+            if (r.isConfirmed) {
+
+                $.post('/Attendance/CheckIn', { id: id }, function (res) {
+
+                    if (res.success) {
+                        toastr.success("Checked In");
+                        loadToday();
+                    } else {
+                        toastr.warning(res.message);
+                    }
+                });
+            }
+        });
+    }
+
+    /* ================= CHECK OUT ================= */
+    function checkOut(id) {
+
+        Swal.fire({
+            title: "Confirm Check-Out?",
+            icon: "warning",
+            showCancelButton: true
+        }).then(r => {
+
+            if (r.isConfirmed) {
+
+                $.post('/Attendance/CheckOut', { id: id }, function (res) {
+
+                    if (res.success) {
+                        toastr.success("Checked Out");
+                        loadToday();
+                    } else {
+                        toastr.warning(res.message);
+                    }
+                });
+            }
+        });
+    }
+
+    /* ================= MONTHLY ================= */
+    $("#btnLoad").click(function () {
+
+        let m = $("#month").val();
+        let y = $("#year").val();
+
+        $.get('/Attendance/Monthly', { month: m, year: y }, function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, r) {
+
+                html += `<tr>
+    <td>
+        <a href="javascript:void(0)" onclick="openEmpDetail(${r.EmployeeId}, '${r.Name}')">
+            ${r.Name}
+        </a>
+    </td>
+
+                <td><span class="badge bg-success">${r.Present}</span></td>
+                <td>
+                 <span class="badge bg-warning leave-tooltip"
+                       data-bs-toggle="tooltip"
+                       title="${formatLeaves(r.Leaves)}">
+                     ${r.Leave}
+                 </span>
+                </td>
+                <td>
+                   <span class="badge bg-info holiday-tooltip"
+                         data-bs-toggle="tooltip"
+                         title="${formatHolidays(r.Holidays)}">
+                       ${r.Holiday}
+                   </span>
+                </td>
+
+                <td><span class="badge bg-danger">${r.Absent}</span></td>
+            </tr>`;
+            });
+
+            if ($.fn.DataTable.isDataTable('#monthlyTable')) {
+                $('#monthlyTable').DataTable().destroy();
+            }
+
+            $("#monthlyTable tbody").html(html);
+            $("#monthlyTable").DataTable();
+            setTimeout(function () {
+                var tooltipTriggerList = [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+                tooltipTriggerList.map(function (el) {
+                    return new bootstrap.Tooltip(el);
+                });
+            }, 500);
+        });
+    });
+
+    /* ================= EXPORT ================= */
+    $("#btnExport").click(function () {
+
+        let table = document.getElementById("monthlyTable").outerHTML;
+
+        let file = new Blob([table], { type: "application/vnd.ms-excel" });
+
+        let url = URL.createObjectURL(file);
+
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "Attendance_Report.xls";
+        a.click();
+    });
+    function formatHolidays(list) {
+        if (!list || list.length === 0)
+            return "No Holidays";
+        return list.map(h =>
+            `${h.HolidayName} (${formatDate(h.HolidayDate)})`
+        ).join(" | ");
+    }
+    function formatLeaves(list) {
+
+        if (!list || list.length === 0)
+            return "No Leaves";
+
+        return list.map(l => {
+
+            let from = formatDate(l.FromDate);
+            let to = formatDate(l.ToDate);
+
+            return `📅 ${from} to ${to}
+📝 ${l.Reason || 'No Reason'}`;
+        }).join("\n\n");
+    }
+
+    function openEmpDetail(empId, name) {
+
+        let m = $("#month").val();
+        let y = $("#year").val();
+
+        $("#empTitle").text("Attendance - " + name);
+
+        $.get('/Attendance/GetEmployeeDetails', {
+            empId: empId,
+            month: m,
+            year: y
+        }, function (res) {
+
+            let html = "";
+            let totalMinutes = 0;
+            let totalOTMinutes = 0;
+            let totalLate = 0;
+            $.each(res, function (i, d) {
+                // 👉 WORKING HOURS
+                if (d.WorkingHours && d.WorkingHours !== "-") {
+                    let parts = d.WorkingHours.split(":");
+                    totalMinutes += parseInt(parts[0]) * 60 + parseInt(parts[1]);
+                }
+
+                // 👉 OVERTIME
+                if (d.Overtime) {
+                    let parts = d.Overtime.split(":");
+                    totalOTMinutes += parseInt(parts[0]) * 60 + parseInt(parts[1]);
+                }
+
+                // 👉 LATE COUNT
+                if (d.Late) {
+                    totalLate++;
+                }
+                let badge = getStatusBadge(d.Status);
+
+                let lateBadge = d.Late
+                    ? `<span class="badge bg-warning">${d.Late}</span>`
+                    : "-";
+
+                let otBadge = d.Overtime
+                    ? `<span class="badge bg-info">${d.Overtime}</span>`
+                    : "-";
+
+                html += `<tr>
+        <td>${formatDate(d.Date)}</td>
+        <td>${d.Day}</td>
+        <td>${badge}</td>
+        <td>${d.CheckIn || '-'}</td>
+        <td>${d.CheckOut || '-'}</td>
+        <td>${d.WorkingHours}</td>
+        <td>${lateBadge}</td>
+        <td>${otBadge}</td>
+        <td>${d.HolidayName || ''}</td>
+    </tr>`;
+            });
+
+            $("#empDetailTable tbody").html(html);
+
+            $("#empDetailModal").modal('show');
+            $("#totalHours").text(formatMinutes(totalMinutes));
+            $("#totalOT").text(formatMinutes(totalOTMinutes));
+            $("#totalLate").text(totalLate);
+        });
+    }
+    function getStatusBadge(status) {
+
+        switch (status) {
+            case "Present":
+                return `<span class="badge bg-success">Present</span>`;
+
+            case "HalfDay":
+                return `<span class="badge bg-warning">Half Day</span>`;
+
+            case "Absent":
+                return `<span class="badge bg-danger">Absent</span>`;
+
+            case "Leave":
+                return `<span class="badge bg-info">Leave</span>`;
+
+            case "Holiday":
+                return `<span class="badge bg-primary">Holiday</span>`;
+
+            case "WeekOff":
+                return `<span class="badge bg-secondary">WeekOff</span>`;
+
+            default:
+                return `<span class="badge bg-dark">${status}</span>`;
+        }
+    }
+    function formatMinutes(mins) {
+
+        let h = Math.floor(mins / 60);
+        let m = mins % 60;
+
+        return String(h).padStart(2, '0') + ":" +
+            String(m).padStart(2, '0');
+    }
+    function formatDate(d) {
+
+        if (!d) return "-";
+
+        let date;
+
+        if (typeof d === "string" && d.indexOf("/Date(") === 0) {
+            let timestamp = parseInt(d.replace("/Date(", "").replace(")/", ""));
+            date = new Date(timestamp);
+        } else {
+            date = new Date(d);
+        }
+
+        if (isNaN(date)) return "-";
+
+        let day = String(date.getDate()).padStart(2, '0');
+        let month = String(date.getMonth() + 1).padStart(2, '0');
+        let year = date.getFullYear();
+
+        return `${day}-${month}-${year}`;
+    }
+</script>

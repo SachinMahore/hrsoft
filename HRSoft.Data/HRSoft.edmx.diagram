@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="89922eee82b04deda1ffdbe3ce7a9b16" Name="Diagram1">
+        <EntityTypeShape EntityType="esankal1_erpModel.Attendance" Width="1.5" PointX="5.25" PointY="5.25" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Department" Width="1.5" PointX="0.75" PointY="3" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Designation" Width="1.5" PointX="0.75" PointY="7" />
+        <EntityTypeShape EntityType="esankal1_erpModel.LeaveAllocation" Width="1.5" PointX="8.25" PointY="6.875" />
+        <EntityTypeShape EntityType="esankal1_erpModel.LeaveType" Width="1.5" PointX="6" PointY="2" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Payroll" Width="1.5" PointX="5.25" PointY="16" />
+        <EntityTypeShape EntityType="esankal1_erpModel.User" Width="1.5" PointX="2.75" PointY="0.75" />
+        <AssociationConnector Association="esankal1_erpModel.FK__LeaveAllo__Leave__7F2BE32F" />
+        <EntityTypeShape EntityType="esankal1_erpModel.LeaveRequest" Width="1.5" PointX="8.25" PointY="2.375" />
+        <AssociationConnector Association="esankal1_erpModel.FK__LeaveRequ__Leave__03F0984C" />
+        <EntityTypeShape EntityType="esankal1_erpModel.AttendanceGenerationLog" Width="1.5" PointX="10.375" PointY="0.75" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Holiday" Width="1.5" PointX="5.375" PointY="8.75" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Salary" Width="1.5" PointX="10.375" PointY="3.75" />
+        <EntityTypeShape EntityType="esankal1_erpModel.Employee" Width="1.5" PointX="3" PointY="3.75" />
+        <AssociationConnector Association="esankal1_erpModel.FK__Attendanc__Emplo__787EE5A0" />
+        <AssociationConnector Association="esankal1_erpModel.FK__Employees__Depar__74AE54BC" />
+        <AssociationConnector Association="esankal1_erpModel.FK__Employees__Desig__75A278F5" />
+        <AssociationConnector Association="esankal1_erpModel.FK__LeaveAllo__Emplo__7E37BEF6" />
+        <AssociationConnector Association="esankal1_erpModel.FK__LeaveRequ__Emplo__02FC7413" />
+        <AssociationConnector Association="esankal1_erpModel.FK__Payroll__Employe__06CD04F7" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

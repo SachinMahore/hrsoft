@@ -1,0 +1,182 @@
+﻿<div class="card">
+    <div class="card-header">
+        <h3>Holiday Calendar</h3>
+
+        <select id="yearFilter" class="form-control w-25">
+            <option>2025</option>
+            <option selected>2026</option>
+            <option>2027</option>
+        </select>
+
+        <button class="btn btn-primary float-right" id="btnAdd">Add Holiday</button>
+    </div>
+
+    <div class="card-body">
+
+        <!-- CALENDAR VIEW -->
+        <div id="calendarBox" class="mb-3"></div>
+
+        <!-- TABLE -->
+        <table class="table table-bordered" id="holidayTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+    </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="holidayModal">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+
+            <input type="hidden" id="HolidayId" />
+
+            <input id="HolidayName" class="form-control mb-2" placeholder="Holiday Name" />
+            <input type="date" id="HolidayDate" class="form-control mb-2" />
+
+            <button class="btn btn-success" id="btnSave">Save</button>
+
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+        loadHolidays();
+
+        $("#btnAdd").click(function () {
+            clear();
+            $("#holidayModal").modal('show');
+        });
+
+        $("#yearFilter").change(function () {
+            loadYear($(this).val());
+        });
+    });
+
+    /* ================= LOAD TABLE ================= */
+    function loadHolidays() {
+
+        $.get('/Holiday/Get', function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, h) {
+
+                html += `<tr>
+                <td>${h.HolidayName}</td>
+                <td>${formatDate(h.Date)}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="edit(${h.HolidayId})">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="del(${h.HolidayId})">Delete</button>
+                </td>
+            </tr>`;
+            });
+
+            $("#holidayTable tbody").html(html);
+        });
+    }
+
+    /* ================= SAVE ================= */
+    $("#btnSave").click(function () {
+
+        let data = {
+            HolidayId: $("#HolidayId").val(),
+            HolidayName: $("#HolidayName").val(),
+            HolidayDate: $("#HolidayDate").val()
+        };
+
+        $.post('/Holiday/Save', data, function () {
+            $("#holidayModal").modal('hide');
+            loadHolidays();
+        });
+    });
+
+    /* ================= EDIT ================= */
+    function edit(id) {
+
+        $.get('/Holiday/Get', function (res) {
+
+            let h = res.find(x => x.HolidayId == id);
+
+            $("#HolidayId").val(h.HolidayId);
+            $("#HolidayName").val(h.HolidayName);
+            $("#HolidayDate").val(h.Date.split('T')[0]);
+
+            $("#holidayModal").modal('show');
+        });
+    }
+
+    /* ================= DELETE ================= */
+    function del(id) {
+
+        Swal.fire({
+            title: "Delete Holiday?",
+            icon: "warning",
+            showCancelButton: true
+        }).then(r => {
+
+            if (r.isConfirmed) {
+
+                $.get('/Holiday/Delete/' + id, function () {
+                    toastr.success("Deleted");
+                    loadHolidays();
+                });
+            }
+        });
+    }
+
+    /* ================= YEAR LOAD ================= */
+    function loadYear(year) {
+
+        $.get('/Holiday/LoadYear?year=' + year, function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, h) {
+
+                html += `<div class="alert alert-info">
+                📅 ${h.HolidayName} - ${formatDate(h.HolidayDate)}
+            </div>`;
+            });
+
+            $("#calendarBox").html(html);
+        });
+    }
+
+    /* ================= UTIL ================= */
+    function clear() {
+        $("#HolidayId").val('');
+        $("#HolidayName").val('');
+        $("#HolidayDate").val('');
+    }
+
+    function formatDate(d) {
+
+        if (!d) return "-";
+
+        let date;
+
+        if (typeof d === "string" && d.indexOf("/Date(") === 0) {
+            let timestamp = parseInt(d.replace("/Date(", "").replace(")/", ""));
+            date = new Date(timestamp);
+        } else {
+            date = new Date(d);
+        }
+
+        if (isNaN(date)) return "-";
+
+        let day = String(date.getDate()).padStart(2, '0');
+        let month = String(date.getMonth() + 1).padStart(2, '0');
+        let year = date.getFullYear();
+
+        return `${day}-${month}-${year}`;
+    }
+</script>

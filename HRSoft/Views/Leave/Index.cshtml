@@ -1,0 +1,347 @@
+﻿<div class="card">
+    <div class="card-header">
+        <h4>Leave Management</h4>
+        <button id="btnApply" class="btn btn-primary">Apply Leave</button>
+    </div>
+
+    <div class="card-body">
+        <table id="leaveTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Days</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal fade" id="leaveModal">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+
+            <div id="leaveBalanceBox" class="row mb-3"></div>
+
+            <select id="empId" class="form-control mb-2"></select>
+            <select id="leaveType" class="form-control mb-2"></select>
+
+            <input type="date" id="fromDate" class="form-control mb-2" />
+            <input type="date" id="toDate" class="form-control mb-2" />
+
+            <label>
+                <input type="checkbox" id="isHalfDay" /> Half Day
+            </label>
+
+            <select id="halfType" class="form-control mb-2">
+                <option value="FirstHalf">First Half</option>
+                <option value="SecondHalf">Second Half</option>
+            </select>
+
+            <textarea id="reason" class="form-control mb-2"></textarea>
+
+            <button id="btnSaveLeave" class="btn btn-success">Submit</button>
+
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+        loadLeaves();
+
+        $("#btnApply").click(function () {
+            clearForm();
+            loadEmployees();
+            $("#leaveModal").modal('show');
+        });
+    });
+
+    /* ================= LOAD TABLE ================= */
+    function loadLeaves() {
+
+        $.get('/Leave/Get', function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, l) {
+
+                html += `<tr>
+                <td>${l.Name}</td>
+                <td>${formatDate(l.FromDate)}</td>
+                <td>${formatDate(l.ToDate)}</td>
+                <td>${l.TotalDays}</td>
+                <td>${l.Status}</td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="approve(${l.LeaveId})">Approve</button>
+                    <button class="btn btn-danger btn-sm" onclick="reject(${l.LeaveId})">Reject</button>
+                </td>
+            </tr>`;
+            });
+
+            $("#leaveTable tbody").html(html);
+        });
+    }
+
+    /* ================= EMPLOYEE ================= */
+    function loadEmployees() {
+
+        $.get('/Employee/GetEmployees', function (res) {
+
+            let opt = "<option value=''>Select Employee</option>";
+
+            $.each(res, function (i, e) {
+                opt += `<option value="${e.EmployeeId}">
+                        ${e.FirstName} ${e.LastName}
+                    </option>`;
+            });
+
+            $("#empId").html(opt);
+        });
+    }
+
+    /* ================= LEAVE TYPE ================= */
+    $("#empId").change(function () {
+
+        let empId = $(this).val();
+
+        console.log("Selected EmpId:", empId);
+
+        loadLeaveTypes(empId);
+    });
+
+    /* ================= APPLY ================= */
+    $("#btnSaveLeave").click(function () {
+
+        let empId = $("#empId").val();
+        let leaveTypeId = $("#leaveType").val();
+
+        let from = $("#fromDate").val();
+        let to = $("#toDate").val();
+        let days = calculateDays(from, to);
+
+        $.get('/Leave/CheckBalance', {
+            empId: empId,
+            leaveTypeId: leaveTypeId,
+            days: days
+        }, function (res) {
+
+            if (!res.allowed) {
+                toastr.error("Insufficient balance");
+                return;
+            }
+
+            let data = {
+                EmployeeId: empId,
+                LeaveTypeId: leaveTypeId,
+                FromDate: from,
+                ToDate: to,
+                Reason: $("#reason").val(),
+                IsHalfDay: $("#isHalfDay").is(":checked")
+            };
+
+            $.post('/Leave/Apply', data, function (r) {
+
+                if (r.success) {
+
+                    toastr.success("Leave Applied");
+
+                    $("#leaveModal").modal('hide');
+
+                    loadLeaves();
+                    loadLeaveBalance(empId); // 🔥 REAL-TIME UPDATE
+                }
+                else {
+                    toastr.error(r.message);
+                }
+            });
+
+        });
+    });
+
+    /* ================= APPROVE ================= */
+    function approve(id) {
+
+        Swal.fire({
+            title: "Approve Leave?",
+            icon: "question",
+            showCancelButton: true
+        }).then(r => {
+
+            if (r.isConfirmed) {
+
+                $.post('/Leave/Approve', { id: id, managerId: 1 }, function (res) {
+
+                    if (res.success) {
+                        toastr.success("Approved");
+                        loadLeaves();
+                    } else {
+                        toastr.error(res.message);
+                    }
+                });
+            }
+        });
+    }
+
+    /* ================= REJECT ================= */
+    function reject(id) {
+
+        Swal.fire({
+            title: "Reject Leave?",
+            icon: "warning",
+            showCancelButton: true
+        }).then(r => {
+
+            if (r.isConfirmed) {
+
+                $.post('/Leave/Reject', { id: id }, function (res) {
+
+                    if (res.success) {
+                        toastr.success("Rejected");
+                        loadLeaves();
+                    }
+                });
+            }
+        });
+    }
+
+    /* ================= UTIL ================= */
+    function clearForm() {
+        $("#empId").val('');
+        $("#leaveType").val('');
+        $("#fromDate").val('');
+        $("#toDate").val('');
+        $("#reason").val('');
+    }
+    function loadLeaveTypes(empId) {
+
+        if (!empId) {
+            $("#leaveType").html("<option>Select Employee First</option>");
+            $("#leaveBalanceBox").html("");
+            return;
+        }
+
+        $.get('/LeaveType/GetByEmployee', { empId: empId }, function (res) {
+
+            let opt = "<option value=''>Select Leave Type</option>";
+            let html = ""; // ✅ FIXED
+
+            $.each(res, function (i, l) {
+
+                let balance = (l.Total + (l.Carry || 0)) - l.Used;
+                let percent = l.Total ? (l.Used / l.Total) * 100 : 0;
+
+                // ✅ BADGE COLOR FIX
+                let badgeClass = "bg-secondary";
+                if (l.Code == "CL") badgeClass = "bg-success";
+                if (l.Code == "SL") badgeClass = "bg-danger";
+                if (l.Code == "EL") badgeClass = "bg-primary";
+
+                // ✅ DROPDOWN
+                opt += `<option value="${l.LeaveTypeId}">
+                        ${l.Code} (${balance}/${l.Total})
+                    </option>`;
+
+                // ✅ BALANCE CARD
+                html += `
+            <div class="col-md-4 mb-2">
+                <div class="card p-2">
+
+                    <span class="badge ${badgeClass}">
+                        ${l.Code}
+                    </span>
+
+                    <div class="mt-2">
+                        Balance: <b>${balance}/${l.Total}</b>
+                    </div>
+
+                    <div class="progress mt-2">
+                        <div class="progress-bar ${badgeClass}" 
+                             style="width:${percent}%">
+                        </div>
+                    </div>
+
+                </div>
+            </div>`;
+            });
+
+            $("#leaveType").html(opt);
+            $("#leaveBalanceBox").html(html);
+        })
+            .fail(function (err) {
+                console.log("Error:", err);
+                toastr.error("Failed to load leave types");
+            });
+    }
+    $("#fromDate, #toDate, #leaveType, #empId").change(function () {
+
+        validateLeave();
+    });
+
+    function validateLeave() {
+
+        let empId = $("#empId").val();
+        let leaveTypeId = $("#leaveType").val();
+
+        let from = $("#fromDate").val();
+        let to = $("#toDate").val();
+
+        if (!empId || !leaveTypeId || !from || !to) return;
+
+        let days = calculateDays(from, to);
+
+        $.get('/Leave/CheckBalance', {
+            empId: empId,
+            leaveTypeId: leaveTypeId,
+            days: days
+        }, function (res) {
+
+            if (!res.allowed) {
+
+                toastr.error("Not enough balance (" + res.balance + " days available)");
+
+                $("#btnSaveLeave").prop("disabled", true);
+            }
+            else {
+
+                $("#btnSaveLeave").prop("disabled", false);
+                toastr.success("Valid request (" + res.balance + " days available)");
+            }
+        });
+    }
+    function calculateDays(from, to) {
+
+        let f = new Date(from);
+        let t = new Date(to);
+
+        if (t < f) return 0;
+
+        return Math.floor((t - f) / (1000 * 60 * 60 * 24)) + 1;
+    }
+    function formatDate(d) {
+
+        if (!d) return "-";
+
+        let date;
+
+        if (typeof d === "string" && d.indexOf("/Date(") === 0) {
+            let timestamp = parseInt(d.replace("/Date(", "").replace(")/", ""));
+            date = new Date(timestamp);
+        } else {
+            date = new Date(d);
+        }
+
+        if (isNaN(date)) return "-";
+
+        let day = String(date.getDate()).padStart(2, '0');
+        let month = String(date.getMonth() + 1).padStart(2, '0');
+        let year = date.getFullYear();
+
+        return `${day}-${month}-${year}`;
+    }
+</script>

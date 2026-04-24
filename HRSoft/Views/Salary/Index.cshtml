@@ -1,0 +1,341 @@
+﻿<div class="card">
+    <div class="card-header">
+        <h4>Salary Calculation</h4>
+    </div>
+
+    <div class="card-body">
+        <div class="container mt-3">
+            <div class="row">
+                <div class="col-md-3">
+                    <select id="emp" class="form-control mb-2">
+                        <option value="">Select Employee</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select id="month" class="form-control mb-2">
+                        <option value="">Select Month</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <!-- add all months -->
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <input id="year" type="number" value="2026" class="form-control mb-2" placeholder="Year" />
+                </div>
+                <div class="col-md-3">
+                    <button id="btnCalc" class="btn btn-primary">
+                        Generate Salary
+                    </button>
+                </div>
+
+                <div class="col-md-3 d-flex align-right">
+                    <button id="btnExportBank" class="btn btn-success">
+                        Export Bank File
+                    </button>
+                </div>
+            </div>
+            <hr />
+        </div>
+            <table class="table table-bordered" id="salaryTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Month</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+<!-- SALARY SLIP MODAL -->
+<div class="modal fade" id="salaryModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content p-4">
+            <div id="salarySlipBox"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        loadEmployees();
+        loadSalary(); // ✅ important
+    });
+
+    /* ================= EMPLOYEE ================= */
+    function loadEmployees() {
+        $.get('/Employee/GetEmployees', function (res) {
+
+            let opt = "<option value=''>Select Employee</option>";
+
+            $.each(res, function (i, e) {
+                opt += `<option value="${e.EmployeeId}">
+                        ${e.FirstName} ${e.LastName}
+                    </option>`;
+            });
+
+            $("#emp").html(opt);
+        });
+    }
+
+    /* ================= GENERATE ================= */
+    $("#btnCalc").click(function () {
+
+        let empId = $("#emp").val();
+        let m = $("#month").val();
+        let y = $("#year").val();
+
+        if (!empId) {
+            toastr.warning("Select Employee");
+            return;
+        }
+
+        $.post('/Salary/Generate', { empId: empId, month: m, year: y }, function (res) {
+
+            if (res.success) {
+                toastr.success("Salary Generated");
+                loadSalary();
+            } else {
+                toastr.warning(res.message);
+            }
+        });
+    });
+
+    /* ================= LOAD LIST ================= */
+    function loadSalary() {
+
+        $.get('/Salary/GetAll', function (res) {
+
+            let html = "";
+
+            $.each(res, function (i, s) {
+
+                let badge = s.Status == "Paid"
+                    ? `<span class="badge bg-success">Paid</span>`
+                    : `<span class="badge bg-danger">Unpaid</span>`;
+
+                let payInfo = s.Status == "Paid"
+                    ? `<small>${s.PaymentMode || ''}<br>${formatDate(s.PaymentDate)}</small>`
+                    : "-";
+
+                let payBtn = s.Status == "Paid"
+                    ? ""
+                    : `<button class='btn btn-sm btn-success' onclick="markPaid(${s.SalaryId})">Pay</button>`;
+
+                let slipBtn = `<button class='btn btn-sm btn-info' onclick="openSlip(${s.SalaryId})">Slip</button>`;
+
+                html += `<tr>
+                <td>${s.Name}</td>
+                <td>${s.Month}/${s.Year}</td>
+                <td>${s.NetSalary}</td>
+                <td>${badge}</td>
+                <td>${payInfo}</td>
+                <td>${payBtn} ${slipBtn}</td>
+            </tr>`;
+            });
+
+            $("#salaryTable tbody").html(html);
+        });
+    }
+
+    /* ================= MARK PAID ================= */
+    function markPaid(id) {
+
+        Swal.fire({
+            title: "Payment Details",
+            html:
+                `<select id="mode" class="swal2-input">
+                <option value="Cash">Cash</option>
+                <option value="Bank">Bank Transfer</option>
+                <option value="UPI">UPI</option>
+            </select>
+
+            <input id="utr" class="swal2-input" placeholder="UTR / Transaction ID"/>`,
+
+            showCancelButton: true,
+
+            preConfirm: () => {
+                return {
+                    mode: document.getElementById('mode').value,
+                    utr: document.getElementById('utr').value
+                }
+            }
+        }).then(result => {
+
+            if (result.isConfirmed) {
+
+                $.post('/Salary/MarkPaid', {
+                    salaryId: id,
+                    mode: result.value.mode,
+                    utr: result.value.utr
+                }, function (res) {
+
+                    if (res.success) {
+                        toastr.success("Salary Paid");
+                        loadSalary();
+                    } else {
+                        toastr.warning(res.message);
+                    }
+                });
+            }
+        });
+    }
+    /* ================= SLIP ================= */
+    function openSlip(id) {
+
+        $.get('/Salary/GetSlip', { id: id }, function (r) {
+
+            let badge = r.Status == "Paid"
+                ? `<span class="badge bg-success">PAID</span>`
+                : `<span class="badge bg-danger">UNPAID</span>`;
+
+            let html = `
+<div id="payslip" style="font-family:Arial;">
+
+    <!-- HEADER -->
+    <div class="text-center mb-3 border-bottom pb-2">
+        <h3 style="margin:0;">Trust Pvt Ltd</h3>
+        <small>Salary Slip - ${r.Month}/${r.Year}</small><br/>
+        ${badge}
+    </div>
+
+    <!-- EMPLOYEE INFO -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <b>Employee:</b> ${r.Name}
+        </div>
+        <div class="col-md-6 text-end">
+            <b>Payment Mode:</b> ${r.PaymentMode || '-'} <br/>
+            <b>Payment Date:</b> ${formatDate(r.PaymentDate)}
+        </div>
+    </div>
+<!-- BANK DETAILS -->
+<table style="width:100%; margin-top:10px;" border="1">
+    <tr style="background:#f2f2f2;">
+        <th colspan="4">Payment Details</th>
+    </tr>
+    <tr>
+        <td><b>Mode</b></td>
+        <td>${r.PaymentMode || '-'}</td>
+        <td><b>UTR</b></td>
+        <td>${r.UTR || '-'}</td>
+    </tr>
+    <tr>
+        <td><b>Bank</b></td>
+        <td>${r.BankName || '-'}</td>
+        <td><b>IFSC</b></td>
+        <td>${r.IFSC || '-'}</td>
+    </tr>
+    <tr>
+        <td><b>Account No</b></td>
+        <td colspan="3">${r.AccountNumber || '-'}</td>
+    </tr>
+</table>
+    <!-- ATTENDANCE -->
+    <table class="table table-bordered">
+        <tr class="table-light">
+            <th colspan="6">Attendance Summary</th>
+        </tr>
+        <tr>
+            <td>Present</td>
+            <td><span class="badge bg-success">${r.Present}</span></td>
+            <td>Half Day</td>
+            <td><span class="badge bg-warning">${r.HalfDays}</span></td>
+            <td>Absent</td>
+            <td><span class="badge bg-danger">${r.Absent}</span></td>
+        </tr>
+        <tr>
+            <td>Leave</td>
+            <td>${r.Leaves}</td>
+            <td>Total Days</td>
+            <td>${r.TotalDays}</td>
+            <td>Payable Days</td>
+            <td colspan="3"><b>${r.PayableDays}</b></td>
+        </tr>
+ 
+    </table>
+
+    <!-- SALARY -->
+    <table class="table table-bordered">
+        <tr class="table-light">
+            <th>Earnings</th>
+            <th>Amount</th>
+            <th>Deductions</th>
+            <th>Amount</th>
+        </tr>
+
+        <tr>
+            <td>Basic Salary</td>
+            <td>${r.Basic}</td>
+            <td>PF</td>
+            <td>${r.PF}</td>
+        </tr>
+
+        <tr>
+            <td>Per Day Salary</td>
+            <td>${r.PerDay}</td>
+            <td>ESI</td>
+            <td>${r.ESI}</td>
+        </tr>
+
+        <tr>
+            <td>OT Amount</td>
+            <td>${r.OTAmount}</td>
+            <td>TDS</td>
+            <td>${r.TDS}</td>
+        </tr>
+
+        <tr>
+            <td>Late Deduction</td>
+            <td class="text-danger">-${r.LateDeduction}</td>
+            <td>Total Deduction</td>
+            <td><b>${r.Deductions}</b></td>
+        </tr>
+
+        <tr class="table-success">
+            <th>Gross Salary</th>
+            <th>${r.Gross}</th>
+            <th>Net Salary</th>
+            <th>${r.Net}</th>
+        </tr>
+    </table>
+
+    <!-- FOOTER -->
+    <div class="text-end mt-4">
+        <small>Authorized Signature</small>
+    </div>
+
+</div>
+
+<div class="text-center mt-3">
+    <button class="btn btn-success" onclick="printSlip()">Print</button>
+</div>
+`;
+
+            $("#salarySlipBox").html(html);
+            $("#salaryModal").modal('show');
+        });
+    }
+
+    $("#btnExportBank").click(function () {
+
+        let m = $("#month").val();
+        let y = $("#year").val();
+
+        window.location.href = `/Salary/ExportBankFile?month=${m}&year=${y}`;
+    });
+    /* ================= UTIL ================= */
+    function formatDate(d) {
+        if (!d) return "-";
+        let dt = new Date(d);
+        return dt.toLocaleDateString();
+    }
+</script>

@@ -1,0 +1,869 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="esankal1_erpModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Attendance">
+          <Key>
+            <PropertyRef Name="AttendanceId" />
+          </Key>
+          <Property Name="AttendanceId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EmployeeId" Type="int" Nullable="false" />
+          <Property Name="Date" Type="date" Nullable="false" />
+          <Property Name="InTime" Type="time" Precision="7" />
+          <Property Name="OutTime" Type="time" Precision="7" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="AttendanceGenerationLog">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Month" Type="int" />
+          <Property Name="Year" Type="int" />
+          <Property Name="GeneratedOn" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Departments">
+          <Key>
+            <PropertyRef Name="DepartmentId" />
+          </Key>
+          <Property Name="DepartmentId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DepartmentName" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="IsDeleted" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="CreatedBy" Type="varchar" MaxLength="50" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="UpdatedBy" Type="varchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="Designations">
+          <Key>
+            <PropertyRef Name="DesignationId" />
+          </Key>
+          <Property Name="DesignationId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DesignationName" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="IsDeleted" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="CreatedBy" Type="varchar" MaxLength="50" />
+          <Property Name="UpdatedDate" Type="datetime" />
+          <Property Name="UpdatedBy" Type="varchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="Employees">
+          <Key>
+            <PropertyRef Name="EmployeeId" />
+          </Key>
+          <Property Name="EmployeeId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FirstName" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="LastName" Type="varchar" MaxLength="100" />
+          <Property Name="Email" Type="varchar" MaxLength="150" />
+          <Property Name="Mobile" Type="varchar" MaxLength="20" />
+          <Property Name="DepartmentId" Type="int" />
+          <Property Name="DesignationId" Type="int" />
+          <Property Name="JoiningDate" Type="date" />
+          <Property Name="Salary" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Status" Type="bit" />
+          <Property Name="ManagerId" Type="int" />
+          <Property Name="BankName" Type="nvarchar" MaxLength="100" />
+          <Property Name="AccountNumber" Type="nvarchar" MaxLength="50" />
+          <Property Name="IFSC" Type="nvarchar" MaxLength="20" />
+          <Property Name="UPIId" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="Holidays">
+          <Key>
+            <PropertyRef Name="HolidayId" />
+          </Key>
+          <Property Name="HolidayId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="HolidayDate" Type="date" />
+          <Property Name="HolidayName" Type="varchar" MaxLength="100" />
+          <Property Name="IsNational" Type="bit" />
+          <Property Name="IsActive" Type="bit" />
+        </EntityType>
+        <EntityType Name="LeaveAllocations">
+          <Key>
+            <PropertyRef Name="AllocationId" />
+          </Key>
+          <Property Name="AllocationId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EmployeeId" Type="int" Nullable="false" />
+          <Property Name="LeaveTypeId" Type="int" Nullable="false" />
+          <Property Name="TotalLeaves" Type="int" Nullable="false" />
+          <Property Name="UsedLeaves" Type="int" />
+          <Property Name="Year" Type="int" Nullable="false" />
+          <Property Name="CarryForward" Type="int" />
+        </EntityType>
+        <EntityType Name="LeaveRequests">
+          <Key>
+            <PropertyRef Name="LeaveId" />
+          </Key>
+          <Property Name="LeaveId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EmployeeId" Type="int" Nullable="false" />
+          <Property Name="LeaveTypeId" Type="int" Nullable="false" />
+          <Property Name="FromDate" Type="date" Nullable="false" />
+          <Property Name="ToDate" Type="date" Nullable="false" />
+          <Property Name="TotalDays" Type="int" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+          <Property Name="IsHalfDay" Type="bit" />
+          <Property Name="HalfDayType" Type="varchar" MaxLength="10" />
+          <Property Name="ApprovedBy" Type="int" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="Reason" Type="nvarchar" MaxLength="500" />
+        </EntityType>
+        <EntityType Name="LeaveTypes">
+          <Key>
+            <PropertyRef Name="LeaveTypeId" />
+          </Key>
+          <Property Name="LeaveTypeId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LeaveName" Type="varchar" MaxLength="50" />
+          <Property Name="MaxDays" Type="int" />
+          <Property Name="Code" Type="varchar" MaxLength="5" />
+          <Property Name="Color" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="Payroll">
+          <Key>
+            <PropertyRef Name="PayrollId" />
+          </Key>
+          <Property Name="PayrollId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EmployeeId" Type="int" Nullable="false" />
+          <Property Name="Month" Type="int" Nullable="false" />
+          <Property Name="Year" Type="int" Nullable="false" />
+          <Property Name="Basic" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="HRA" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Deductions" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="NetSalary" Type="decimal" Precision="20" Scale="2" StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityType Name="Salary">
+          <Key>
+            <PropertyRef Name="SalaryId" />
+          </Key>
+          <Property Name="SalaryId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EmployeeId" Type="int" />
+          <Property Name="Month" Type="int" />
+          <Property Name="Year" Type="int" />
+          <Property Name="TotalDays" Type="int" />
+          <Property Name="PayableDays" Type="decimal" Precision="5" Scale="2" />
+          <Property Name="Present" Type="int" />
+          <Property Name="HalfDays" Type="int" />
+          <Property Name="Absent" Type="int" />
+          <Property Name="Leaves" Type="int" />
+          <Property Name="WeekOff" Type="int" />
+          <Property Name="Holidays" Type="int" />
+          <Property Name="LateCount" Type="int" />
+          <Property Name="LateDeduction" Type="decimal" Precision="5" Scale="2" />
+          <Property Name="OTHours" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="OTAmount" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="BasicSalary" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="PerDaySalary" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="GrossSalary" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="NetSalary" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+          <Property Name="PF" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="ESI" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="TDS" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Deductions" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="PaymentDate" Type="datetime" />
+          <Property Name="PaymentMode" Type="varchar" MaxLength="20" />
+          <Property Name="BankName" Type="nvarchar" MaxLength="100" />
+          <Property Name="AccountNumber" Type="nvarchar" MaxLength="50" />
+          <Property Name="IFSC" Type="nvarchar" MaxLength="20" />
+          <Property Name="UTRNumber" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="Users">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Username" Type="varchar" MaxLength="50" />
+          <Property Name="Password" Type="varchar" MaxLength="100" />
+          <Property Name="Role" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <Association Name="FK__Attendanc__Emplo__787EE5A0">
+          <End Role="Employees" Type="Self.Employees" Multiplicity="1" />
+          <End Role="Attendance" Type="Self.Attendance" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employees">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="Attendance">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Employees__Depar__74AE54BC">
+          <End Role="Departments" Type="Self.Departments" Multiplicity="0..1" />
+          <End Role="Employees" Type="Self.Employees" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Departments">
+              <PropertyRef Name="DepartmentId" />
+            </Principal>
+            <Dependent Role="Employees">
+              <PropertyRef Name="DepartmentId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Employees__Desig__75A278F5">
+          <End Role="Designations" Type="Self.Designations" Multiplicity="0..1" />
+          <End Role="Employees" Type="Self.Employees" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Designations">
+              <PropertyRef Name="DesignationId" />
+            </Principal>
+            <Dependent Role="Employees">
+              <PropertyRef Name="DesignationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveAllo__Emplo__7E37BEF6">
+          <End Role="Employees" Type="Self.Employees" Multiplicity="1" />
+          <End Role="LeaveAllocations" Type="Self.LeaveAllocations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employees">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="LeaveAllocations">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveAllo__Leave__7F2BE32F">
+          <End Role="LeaveTypes" Type="Self.LeaveTypes" Multiplicity="1" />
+          <End Role="LeaveAllocations" Type="Self.LeaveAllocations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="LeaveTypes">
+              <PropertyRef Name="LeaveTypeId" />
+            </Principal>
+            <Dependent Role="LeaveAllocations">
+              <PropertyRef Name="LeaveTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveRequ__Emplo__02FC7413">
+          <End Role="Employees" Type="Self.Employees" Multiplicity="1" />
+          <End Role="LeaveRequests" Type="Self.LeaveRequests" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employees">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="LeaveRequests">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveRequ__Leave__03F0984C">
+          <End Role="LeaveTypes" Type="Self.LeaveTypes" Multiplicity="1" />
+          <End Role="LeaveRequests" Type="Self.LeaveRequests" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="LeaveTypes">
+              <PropertyRef Name="LeaveTypeId" />
+            </Principal>
+            <Dependent Role="LeaveRequests">
+              <PropertyRef Name="LeaveTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Payroll__Employe__06CD04F7">
+          <End Role="Employees" Type="Self.Employees" Multiplicity="1" />
+          <End Role="Payroll" Type="Self.Payroll" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employees">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="Payroll">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="esankal1_erpModelStoreContainer">
+          <EntitySet Name="Attendance" EntityType="Self.Attendance" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="AttendanceGenerationLog" EntityType="Self.AttendanceGenerationLog" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Departments" EntityType="Self.Departments" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Designations" EntityType="Self.Designations" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Employees" EntityType="Self.Employees" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Holidays" EntityType="Self.Holidays" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="LeaveAllocations" EntityType="Self.LeaveAllocations" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="LeaveRequests" EntityType="Self.LeaveRequests" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="LeaveTypes" EntityType="Self.LeaveTypes" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Payroll" EntityType="Self.Payroll" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Salary" EntityType="Self.Salary" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <EntitySet Name="Users" EntityType="Self.Users" Schema="esankal1_Dharvik" store:Type="Tables" />
+          <AssociationSet Name="FK__Attendanc__Emplo__787EE5A0" Association="Self.FK__Attendanc__Emplo__787EE5A0">
+            <End Role="Employees" EntitySet="Employees" />
+            <End Role="Attendance" EntitySet="Attendance" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Employees__Depar__74AE54BC" Association="Self.FK__Employees__Depar__74AE54BC">
+            <End Role="Departments" EntitySet="Departments" />
+            <End Role="Employees" EntitySet="Employees" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Employees__Desig__75A278F5" Association="Self.FK__Employees__Desig__75A278F5">
+            <End Role="Designations" EntitySet="Designations" />
+            <End Role="Employees" EntitySet="Employees" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveAllo__Emplo__7E37BEF6" Association="Self.FK__LeaveAllo__Emplo__7E37BEF6">
+            <End Role="Employees" EntitySet="Employees" />
+            <End Role="LeaveAllocations" EntitySet="LeaveAllocations" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveAllo__Leave__7F2BE32F" Association="Self.FK__LeaveAllo__Leave__7F2BE32F">
+            <End Role="LeaveTypes" EntitySet="LeaveTypes" />
+            <End Role="LeaveAllocations" EntitySet="LeaveAllocations" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveRequ__Emplo__02FC7413" Association="Self.FK__LeaveRequ__Emplo__02FC7413">
+            <End Role="Employees" EntitySet="Employees" />
+            <End Role="LeaveRequests" EntitySet="LeaveRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveRequ__Leave__03F0984C" Association="Self.FK__LeaveRequ__Leave__03F0984C">
+            <End Role="LeaveTypes" EntitySet="LeaveTypes" />
+            <End Role="LeaveRequests" EntitySet="LeaveRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Payroll__Employe__06CD04F7" Association="Self.FK__Payroll__Employe__06CD04F7">
+            <End Role="Employees" EntitySet="Employees" />
+            <End Role="Payroll" EntitySet="Payroll" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="esankal1_erpModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityContainer Name="esankal1_erpEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Attendances" EntityType="esankal1_erpModel.Attendance" />
+          <EntitySet Name="Departments" EntityType="esankal1_erpModel.Department" />
+          <EntitySet Name="Designations" EntityType="esankal1_erpModel.Designation" />
+          <EntitySet Name="LeaveAllocations" EntityType="esankal1_erpModel.LeaveAllocation" />
+          <EntitySet Name="LeaveTypes" EntityType="esankal1_erpModel.LeaveType" />
+          <EntitySet Name="Payrolls" EntityType="esankal1_erpModel.Payroll" />
+          <EntitySet Name="Users" EntityType="esankal1_erpModel.User" />
+          <AssociationSet Name="FK__LeaveAllo__Leave__7F2BE32F" Association="esankal1_erpModel.FK__LeaveAllo__Leave__7F2BE32F">
+            <End Role="LeaveType" EntitySet="LeaveTypes" />
+            <End Role="LeaveAllocation" EntitySet="LeaveAllocations" />
+          </AssociationSet>
+          <EntitySet Name="LeaveRequests" EntityType="esankal1_erpModel.LeaveRequest" />
+          <AssociationSet Name="FK__LeaveRequ__Leave__03F0984C" Association="esankal1_erpModel.FK__LeaveRequ__Leave__03F0984C">
+            <End Role="LeaveType" EntitySet="LeaveTypes" />
+            <End Role="LeaveRequest" EntitySet="LeaveRequests" />
+          </AssociationSet>
+          <EntitySet Name="AttendanceGenerationLogs" EntityType="esankal1_erpModel.AttendanceGenerationLog" />
+          <EntitySet Name="Holidays" EntityType="esankal1_erpModel.Holiday" />
+          <EntitySet Name="Salaries" EntityType="esankal1_erpModel.Salary" />
+          <EntitySet Name="Employees" EntityType="esankal1_erpModel.Employee" />
+          <AssociationSet Name="FK__Attendanc__Emplo__787EE5A0" Association="esankal1_erpModel.FK__Attendanc__Emplo__787EE5A0">
+            <End Role="Employee" EntitySet="Employees" />
+            <End Role="Attendance" EntitySet="Attendances" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Employees__Depar__74AE54BC" Association="esankal1_erpModel.FK__Employees__Depar__74AE54BC">
+            <End Role="Department" EntitySet="Departments" />
+            <End Role="Employee" EntitySet="Employees" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Employees__Desig__75A278F5" Association="esankal1_erpModel.FK__Employees__Desig__75A278F5">
+            <End Role="Designation" EntitySet="Designations" />
+            <End Role="Employee" EntitySet="Employees" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveAllo__Emplo__7E37BEF6" Association="esankal1_erpModel.FK__LeaveAllo__Emplo__7E37BEF6">
+            <End Role="Employee" EntitySet="Employees" />
+            <End Role="LeaveAllocation" EntitySet="LeaveAllocations" />
+          </AssociationSet>
+          <AssociationSet Name="FK__LeaveRequ__Emplo__02FC7413" Association="esankal1_erpModel.FK__LeaveRequ__Emplo__02FC7413">
+            <End Role="Employee" EntitySet="Employees" />
+            <End Role="LeaveRequest" EntitySet="LeaveRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Payroll__Employe__06CD04F7" Association="esankal1_erpModel.FK__Payroll__Employe__06CD04F7">
+            <End Role="Employee" EntitySet="Employees" />
+            <End Role="Payroll" EntitySet="Payrolls" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="Attendance">
+          <Key>
+            <PropertyRef Name="AttendanceId" />
+          </Key>
+          <Property Name="AttendanceId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EmployeeId" Type="Int32" Nullable="false" />
+          <Property Name="Date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="InTime" Type="Time" Precision="7" />
+          <Property Name="OutTime" Type="Time" Precision="7" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Employee" Relationship="esankal1_erpModel.FK__Attendanc__Emplo__787EE5A0" FromRole="Attendance" ToRole="Employee" />
+        </EntityType>
+        <EntityType Name="Department">
+          <Key>
+            <PropertyRef Name="DepartmentId" />
+          </Key>
+          <Property Name="DepartmentId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DepartmentName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsDeleted" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="CreatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Employees" Relationship="esankal1_erpModel.FK__Employees__Depar__74AE54BC" FromRole="Department" ToRole="Employee" />
+        </EntityType>
+        <EntityType Name="Designation">
+          <Key>
+            <PropertyRef Name="DesignationId" />
+          </Key>
+          <Property Name="DesignationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DesignationName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsDeleted" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="CreatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="UpdatedDate" Type="DateTime" Precision="3" />
+          <Property Name="UpdatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Employees" Relationship="esankal1_erpModel.FK__Employees__Desig__75A278F5" FromRole="Designation" ToRole="Employee" />
+        </EntityType>
+        <EntityType Name="LeaveAllocation">
+          <Key>
+            <PropertyRef Name="AllocationId" />
+          </Key>
+          <Property Name="AllocationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EmployeeId" Type="Int32" Nullable="false" />
+          <Property Name="LeaveTypeId" Type="Int32" Nullable="false" />
+          <Property Name="TotalLeaves" Type="Int32" Nullable="false" />
+          <Property Name="UsedLeaves" Type="Int32" />
+          <Property Name="Year" Type="Int32" Nullable="false" />
+          <Property Name="CarryForward" Type="Int32" />
+          <NavigationProperty Name="LeaveType" Relationship="esankal1_erpModel.FK__LeaveAllo__Leave__7F2BE32F" FromRole="LeaveAllocation" ToRole="LeaveType" />
+          <NavigationProperty Name="Employee" Relationship="esankal1_erpModel.FK__LeaveAllo__Emplo__7E37BEF6" FromRole="LeaveAllocation" ToRole="Employee" />
+        </EntityType>
+        <EntityType Name="LeaveType">
+          <Key>
+            <PropertyRef Name="LeaveTypeId" />
+          </Key>
+          <Property Name="LeaveTypeId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LeaveName" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="MaxDays" Type="Int32" />
+          <Property Name="Code" Type="String" MaxLength="5" FixedLength="false" Unicode="false" />
+          <Property Name="Color" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="LeaveAllocations" Relationship="esankal1_erpModel.FK__LeaveAllo__Leave__7F2BE32F" FromRole="LeaveType" ToRole="LeaveAllocation" />
+          <NavigationProperty Name="LeaveRequests" Relationship="esankal1_erpModel.FK__LeaveRequ__Leave__03F0984C" FromRole="LeaveType" ToRole="LeaveRequest" />
+        </EntityType>
+        <EntityType Name="Payroll">
+          <Key>
+            <PropertyRef Name="PayrollId" />
+          </Key>
+          <Property Name="PayrollId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EmployeeId" Type="Int32" Nullable="false" />
+          <Property Name="Month" Type="Int32" Nullable="false" />
+          <Property Name="Year" Type="Int32" Nullable="false" />
+          <Property Name="Basic" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="HRA" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Deductions" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="NetSalary" Type="Decimal" Precision="20" Scale="2" annotation:StoreGeneratedPattern="Computed" />
+          <NavigationProperty Name="Employee" Relationship="esankal1_erpModel.FK__Payroll__Employe__06CD04F7" FromRole="Payroll" ToRole="Employee" />
+        </EntityType>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Password" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Role" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <Association Name="FK__LeaveAllo__Leave__7F2BE32F">
+          <End Type="esankal1_erpModel.LeaveType" Role="LeaveType" Multiplicity="1" />
+          <End Type="esankal1_erpModel.LeaveAllocation" Role="LeaveAllocation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="LeaveType">
+              <PropertyRef Name="LeaveTypeId" />
+            </Principal>
+            <Dependent Role="LeaveAllocation">
+              <PropertyRef Name="LeaveTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="LeaveRequest">
+          <Key>
+            <PropertyRef Name="LeaveId" />
+          </Key>
+          <Property Name="LeaveId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EmployeeId" Type="Int32" Nullable="false" />
+          <Property Name="LeaveTypeId" Type="Int32" Nullable="false" />
+          <Property Name="FromDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="ToDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="TotalDays" Type="Int32" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="IsHalfDay" Type="Boolean" />
+          <Property Name="HalfDayType" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="ApprovedBy" Type="Int32" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="Reason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="LeaveType" Relationship="esankal1_erpModel.FK__LeaveRequ__Leave__03F0984C" FromRole="LeaveRequest" ToRole="LeaveType" />
+          <NavigationProperty Name="Employee" Relationship="esankal1_erpModel.FK__LeaveRequ__Emplo__02FC7413" FromRole="LeaveRequest" ToRole="Employee" />
+        </EntityType>
+        <Association Name="FK__LeaveRequ__Leave__03F0984C">
+          <End Type="esankal1_erpModel.LeaveType" Role="LeaveType" Multiplicity="1" />
+          <End Type="esankal1_erpModel.LeaveRequest" Role="LeaveRequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="LeaveType">
+              <PropertyRef Name="LeaveTypeId" />
+            </Principal>
+            <Dependent Role="LeaveRequest">
+              <PropertyRef Name="LeaveTypeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="AttendanceGenerationLog">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Month" Type="Int32" />
+          <Property Name="Year" Type="Int32" />
+          <Property Name="GeneratedOn" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="Holiday">
+          <Key>
+            <PropertyRef Name="HolidayId" />
+          </Key>
+          <Property Name="HolidayId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="HolidayDate" Type="DateTime" Precision="0" />
+          <Property Name="HolidayName" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsNational" Type="Boolean" />
+          <Property Name="IsActive" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="Salary">
+          <Key>
+            <PropertyRef Name="SalaryId" />
+          </Key>
+          <Property Name="SalaryId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EmployeeId" Type="Int32" />
+          <Property Name="Month" Type="Int32" />
+          <Property Name="Year" Type="Int32" />
+          <Property Name="TotalDays" Type="Int32" />
+          <Property Name="PayableDays" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="Present" Type="Int32" />
+          <Property Name="HalfDays" Type="Int32" />
+          <Property Name="Absent" Type="Int32" />
+          <Property Name="Leaves" Type="Int32" />
+          <Property Name="WeekOff" Type="Int32" />
+          <Property Name="Holidays" Type="Int32" />
+          <Property Name="LateCount" Type="Int32" />
+          <Property Name="LateDeduction" Type="Decimal" Precision="5" Scale="2" />
+          <Property Name="OTHours" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="OTAmount" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="BasicSalary" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="PerDaySalary" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="GrossSalary" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="NetSalary" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="PF" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="ESI" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="TDS" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Deductions" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="PaymentDate" Type="DateTime" Precision="3" />
+          <Property Name="PaymentMode" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="BankName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="AccountNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IFSC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="UTRNumber" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Employee">
+          <Key>
+            <PropertyRef Name="EmployeeId" />
+          </Key>
+          <Property Name="EmployeeId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FirstName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="LastName" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Email" Type="String" MaxLength="150" FixedLength="false" Unicode="false" />
+          <Property Name="Mobile" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="DepartmentId" Type="Int32" />
+          <Property Name="DesignationId" Type="Int32" />
+          <Property Name="JoiningDate" Type="DateTime" Precision="0" />
+          <Property Name="Salary" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Status" Type="Boolean" />
+          <Property Name="ManagerId" Type="Int32" />
+          <Property Name="BankName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="AccountNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IFSC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="UPIId" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Attendances" Relationship="esankal1_erpModel.FK__Attendanc__Emplo__787EE5A0" FromRole="Employee" ToRole="Attendance" />
+          <NavigationProperty Name="Department" Relationship="esankal1_erpModel.FK__Employees__Depar__74AE54BC" FromRole="Employee" ToRole="Department" />
+          <NavigationProperty Name="Designation" Relationship="esankal1_erpModel.FK__Employees__Desig__75A278F5" FromRole="Employee" ToRole="Designation" />
+          <NavigationProperty Name="LeaveAllocations" Relationship="esankal1_erpModel.FK__LeaveAllo__Emplo__7E37BEF6" FromRole="Employee" ToRole="LeaveAllocation" />
+          <NavigationProperty Name="LeaveRequests" Relationship="esankal1_erpModel.FK__LeaveRequ__Emplo__02FC7413" FromRole="Employee" ToRole="LeaveRequest" />
+          <NavigationProperty Name="Payrolls" Relationship="esankal1_erpModel.FK__Payroll__Employe__06CD04F7" FromRole="Employee" ToRole="Payroll" />
+        </EntityType>
+        <Association Name="FK__Attendanc__Emplo__787EE5A0">
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="1" />
+          <End Type="esankal1_erpModel.Attendance" Role="Attendance" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employee">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="Attendance">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Employees__Depar__74AE54BC">
+          <End Type="esankal1_erpModel.Department" Role="Department" Multiplicity="0..1" />
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Department">
+              <PropertyRef Name="DepartmentId" />
+            </Principal>
+            <Dependent Role="Employee">
+              <PropertyRef Name="DepartmentId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Employees__Desig__75A278F5">
+          <End Type="esankal1_erpModel.Designation" Role="Designation" Multiplicity="0..1" />
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Designation">
+              <PropertyRef Name="DesignationId" />
+            </Principal>
+            <Dependent Role="Employee">
+              <PropertyRef Name="DesignationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveAllo__Emplo__7E37BEF6">
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="1" />
+          <End Type="esankal1_erpModel.LeaveAllocation" Role="LeaveAllocation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employee">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="LeaveAllocation">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__LeaveRequ__Emplo__02FC7413">
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="1" />
+          <End Type="esankal1_erpModel.LeaveRequest" Role="LeaveRequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employee">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="LeaveRequest">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Payroll__Employe__06CD04F7">
+          <End Type="esankal1_erpModel.Employee" Role="Employee" Multiplicity="1" />
+          <End Type="esankal1_erpModel.Payroll" Role="Payroll" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Employee">
+              <PropertyRef Name="EmployeeId" />
+            </Principal>
+            <Dependent Role="Payroll">
+              <PropertyRef Name="EmployeeId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="esankal1_erpModelStoreContainer" CdmEntityContainer="esankal1_erpEntities">
+          <EntitySetMapping Name="Attendances">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Attendance">
+              <MappingFragment StoreEntitySet="Attendance">
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="OutTime" ColumnName="OutTime" />
+                <ScalarProperty Name="InTime" ColumnName="InTime" />
+                <ScalarProperty Name="Date" ColumnName="Date" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+                <ScalarProperty Name="AttendanceId" ColumnName="AttendanceId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Departments">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Department">
+              <MappingFragment StoreEntitySet="Departments">
+                <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="IsDeleted" ColumnName="IsDeleted" />
+                <ScalarProperty Name="DepartmentName" ColumnName="DepartmentName" />
+                <ScalarProperty Name="DepartmentId" ColumnName="DepartmentId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Designations">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Designation">
+              <MappingFragment StoreEntitySet="Designations">
+                <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
+                <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="IsDeleted" ColumnName="IsDeleted" />
+                <ScalarProperty Name="DesignationName" ColumnName="DesignationName" />
+                <ScalarProperty Name="DesignationId" ColumnName="DesignationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LeaveAllocations">
+            <EntityTypeMapping TypeName="esankal1_erpModel.LeaveAllocation">
+              <MappingFragment StoreEntitySet="LeaveAllocations">
+                <ScalarProperty Name="CarryForward" ColumnName="CarryForward" />
+                <ScalarProperty Name="Year" ColumnName="Year" />
+                <ScalarProperty Name="UsedLeaves" ColumnName="UsedLeaves" />
+                <ScalarProperty Name="TotalLeaves" ColumnName="TotalLeaves" />
+                <ScalarProperty Name="LeaveTypeId" ColumnName="LeaveTypeId" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+                <ScalarProperty Name="AllocationId" ColumnName="AllocationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LeaveTypes">
+            <EntityTypeMapping TypeName="esankal1_erpModel.LeaveType">
+              <MappingFragment StoreEntitySet="LeaveTypes">
+                <ScalarProperty Name="Color" ColumnName="Color" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="MaxDays" ColumnName="MaxDays" />
+                <ScalarProperty Name="LeaveName" ColumnName="LeaveName" />
+                <ScalarProperty Name="LeaveTypeId" ColumnName="LeaveTypeId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Payrolls">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Payroll">
+              <MappingFragment StoreEntitySet="Payroll">
+                <ScalarProperty Name="NetSalary" ColumnName="NetSalary" />
+                <ScalarProperty Name="Deductions" ColumnName="Deductions" />
+                <ScalarProperty Name="HRA" ColumnName="HRA" />
+                <ScalarProperty Name="Basic" ColumnName="Basic" />
+                <ScalarProperty Name="Year" ColumnName="Year" />
+                <ScalarProperty Name="Month" ColumnName="Month" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+                <ScalarProperty Name="PayrollId" ColumnName="PayrollId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Users">
+            <EntityTypeMapping TypeName="esankal1_erpModel.User">
+              <MappingFragment StoreEntitySet="Users">
+                <ScalarProperty Name="Role" ColumnName="Role" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LeaveRequests">
+            <EntityTypeMapping TypeName="esankal1_erpModel.LeaveRequest">
+              <MappingFragment StoreEntitySet="LeaveRequests">
+                <ScalarProperty Name="Reason" ColumnName="Reason" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ApprovedBy" ColumnName="ApprovedBy" />
+                <ScalarProperty Name="HalfDayType" ColumnName="HalfDayType" />
+                <ScalarProperty Name="IsHalfDay" ColumnName="IsHalfDay" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="TotalDays" ColumnName="TotalDays" />
+                <ScalarProperty Name="ToDate" ColumnName="ToDate" />
+                <ScalarProperty Name="FromDate" ColumnName="FromDate" />
+                <ScalarProperty Name="LeaveTypeId" ColumnName="LeaveTypeId" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+                <ScalarProperty Name="LeaveId" ColumnName="LeaveId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="AttendanceGenerationLogs">
+            <EntityTypeMapping TypeName="esankal1_erpModel.AttendanceGenerationLog">
+              <MappingFragment StoreEntitySet="AttendanceGenerationLog">
+                <ScalarProperty Name="GeneratedOn" ColumnName="GeneratedOn" />
+                <ScalarProperty Name="Year" ColumnName="Year" />
+                <ScalarProperty Name="Month" ColumnName="Month" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Holidays">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Holiday">
+              <MappingFragment StoreEntitySet="Holidays">
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="IsNational" ColumnName="IsNational" />
+                <ScalarProperty Name="HolidayName" ColumnName="HolidayName" />
+                <ScalarProperty Name="HolidayDate" ColumnName="HolidayDate" />
+                <ScalarProperty Name="HolidayId" ColumnName="HolidayId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Salaries">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Salary">
+              <MappingFragment StoreEntitySet="Salary">
+                <ScalarProperty Name="UTRNumber" ColumnName="UTRNumber" />
+                <ScalarProperty Name="IFSC" ColumnName="IFSC" />
+                <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+                <ScalarProperty Name="BankName" ColumnName="BankName" />
+                <ScalarProperty Name="PaymentMode" ColumnName="PaymentMode" />
+                <ScalarProperty Name="PaymentDate" ColumnName="PaymentDate" />
+                <ScalarProperty Name="Deductions" ColumnName="Deductions" />
+                <ScalarProperty Name="TDS" ColumnName="TDS" />
+                <ScalarProperty Name="ESI" ColumnName="ESI" />
+                <ScalarProperty Name="PF" ColumnName="PF" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="NetSalary" ColumnName="NetSalary" />
+                <ScalarProperty Name="GrossSalary" ColumnName="GrossSalary" />
+                <ScalarProperty Name="PerDaySalary" ColumnName="PerDaySalary" />
+                <ScalarProperty Name="BasicSalary" ColumnName="BasicSalary" />
+                <ScalarProperty Name="OTAmount" ColumnName="OTAmount" />
+                <ScalarProperty Name="OTHours" ColumnName="OTHours" />
+                <ScalarProperty Name="LateDeduction" ColumnName="LateDeduction" />
+                <ScalarProperty Name="LateCount" ColumnName="LateCount" />
+                <ScalarProperty Name="Holidays" ColumnName="Holidays" />
+                <ScalarProperty Name="WeekOff" ColumnName="WeekOff" />
+                <ScalarProperty Name="Leaves" ColumnName="Leaves" />
+                <ScalarProperty Name="Absent" ColumnName="Absent" />
+                <ScalarProperty Name="HalfDays" ColumnName="HalfDays" />
+                <ScalarProperty Name="Present" ColumnName="Present" />
+                <ScalarProperty Name="PayableDays" ColumnName="PayableDays" />
+                <ScalarProperty Name="TotalDays" ColumnName="TotalDays" />
+                <ScalarProperty Name="Year" ColumnName="Year" />
+                <ScalarProperty Name="Month" ColumnName="Month" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+                <ScalarProperty Name="SalaryId" ColumnName="SalaryId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Employees">
+            <EntityTypeMapping TypeName="esankal1_erpModel.Employee">
+              <MappingFragment StoreEntitySet="Employees">
+                <ScalarProperty Name="UPIId" ColumnName="UPIId" />
+                <ScalarProperty Name="IFSC" ColumnName="IFSC" />
+                <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+                <ScalarProperty Name="BankName" ColumnName="BankName" />
+                <ScalarProperty Name="ManagerId" ColumnName="ManagerId" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="Salary" ColumnName="Salary" />
+                <ScalarProperty Name="JoiningDate" ColumnName="JoiningDate" />
+                <ScalarProperty Name="DesignationId" ColumnName="DesignationId" />
+                <ScalarProperty Name="DepartmentId" ColumnName="DepartmentId" />
+                <ScalarProperty Name="Mobile" ColumnName="Mobile" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="LastName" ColumnName="LastName" />
+                <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+                <ScalarProperty Name="EmployeeId" ColumnName="EmployeeId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
